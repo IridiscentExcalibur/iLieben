@@ -1,0 +1,4 @@
+{"$schema":"https://schema.tauri.app/config/2","productName":"Notebook","version":"0.1.0","identifier":"com.example.notebook",
+"build":{"devUrl":"http://localhost:1420","frontendDist":"../dist","beforeDevCommand":"npm run dev","beforeBuildCommand":"npm run build"},
+"app":{"windows":[{"title":"Notebook","width":1080,"height":760,"decorations":false,"transparent":true,"shadow":false}]},
+"bundle":{"active":false,"icon":["icons/icon.png","icons/icon.ico"]}}
