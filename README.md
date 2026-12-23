@@ -69,7 +69,7 @@ Notes are stored in the app's WebView2 local storage, normally under `%LOCALAPPD
 
 ## Limitations
 
-- One notebook, with no export.
+- One notebook and no exporting.
 - Text does not flow onto the next page; a full page holds 18 lines.
 - Removed notes and erased ink cannot be restored.
 
