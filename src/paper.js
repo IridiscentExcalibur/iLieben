@@ -83,6 +83,59 @@ function ink(g, list) {
     }
   }
 }
+function flourish(g, x, y, k) {
+  g.save(); g.translate(x, y); g.scale(k, k); g.strokeStyle = g.fillStyle = '#9a7022'; g.lineWidth = 1.4;
+  for (const d of [1, -1]) {
+    g.beginPath(); g.moveTo(8 * d, 0); g.bezierCurveTo(22 * d, -13, 34 * d, 11, 50 * d, 0); g.bezierCurveTo(56 * d, -6, 46 * d, -9, 45 * d, -3); g.stroke();
+  }
+  g.beginPath(); g.moveTo(0, -6); g.lineTo(5, 0); g.lineTo(0, 6); g.lineTo(-5, 0); g.fill();
+  g.restore();
+}
+function oval(g, x, y, rx, ry, angle, color) {
+  g.fillStyle = color; g.beginPath(); g.ellipse(x, y, rx, ry, angle, 0, 7); g.fill(); g.stroke();
+}
+// one plate per page in the outer lower corner, cycling through four subjects
+const PLATES = [['Filix', g => {
+  g.beginPath(); g.moveTo(-18, 52); g.quadraticCurveTo(-8, 0, 24, -52); g.stroke();
+  for (let i = 0; i < 13; i++) {
+    const t = i / 14, x = -18 * (1 - t) ** 2 - 16 * t * (1 - t) + 24 * t * t, y = 52 * (1 - t) ** 2 - 52 * t * t, r = 20 * (1 - t) + 3;
+    for (const a of [-0.25, -2.2]) oval(g, x + Math.cos(a) * r * 0.8, y + Math.sin(a) * r * 0.8, r * 0.8, r * 0.2, a, 'rgba(92,110,52,.6)');
+  }
+}], ['Luna', g => {
+  [-48, -24, 0, 24, 48].forEach((x, i) => {
+    const y = Math.abs(x) * 0.5 - 12;
+    oval(g, x, y, 10, 10, 0, '#2f4068');
+    if (i) oval(g, x + (i - 2) * -2, y, [0, 4, 9, 4, 1][i], 9, 0, '#f3e6c2');
+  });
+  g.fillStyle = '#9a7022'; for (const [x, y] of [[-30, -38], [6, -48], [36, -30], [-6, 34], [28, 30]]) g.fillText('✦', x, y);
+}], ['Rosa ventorum', g => {
+  for (const r of [30, 34]) { g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); }
+  for (let i = 7; i >= 0; i--) {
+    g.save(); g.rotate(i * Math.PI / 4); const len = i % 2 ? 28 : 48;
+    for (const d of [1, -1]) { g.fillStyle = d > 0 ? '#7c2a20' : '#d9b76a'; g.beginPath(); g.moveTo(0, -len); g.lineTo(7 * d, -7); g.lineTo(0, 0); g.fill(); g.stroke(); }
+    g.restore();
+  }
+  g.fillStyle = '#5a3a20'; g.fillText('N', 0, -52);
+}], ['Viola', g => {
+  for (const [x, y, bx] of [[-22, -28, -4], [20, -40, 3], [30, 0, 8]]) {
+    g.beginPath(); g.moveTo(0, 54); g.quadraticCurveTo(bx, 10, x, y); g.stroke();
+    for (let k = 0; k < 5; k++) { const a = k * 1.2566 + x; oval(g, x + Math.cos(a) * 8, y + Math.sin(a) * 8, 9, 6, a, 'rgba(112,72,130,.68)'); }
+    oval(g, x, y, 3, 3, 0, '#d9a83a');
+  }
+  for (const [x, y, a] of [[-18, 24, 0.6], [17, 30, -0.7]]) oval(g, x, y, 19, 7, a, 'rgba(100,116,60,.6)');
+}]];
+function plate(g, n) {
+  const [name, draw] = PLATES[n % 4];
+  g.save(); g.translate(n % 2 ? 340 : 108, 480); g.globalAlpha = 0.8;
+  g.strokeStyle = 'rgba(70,45,20,.75)'; g.lineWidth = 0.8; g.textAlign = 'center'; g.font = '13px serif';
+  draw(g);
+  g.fillStyle = '#5a3a20'; g.font = "italic 13px 'IM Fell English'"; g.fillText(`Fig. ${n + 1}. ${name}`, 0, 72);
+  if (n % 7 === 5) { // somebody set a cup down here
+    g.strokeStyle = 'rgba(120,70,25,.2)';
+    for (const [r, w] of [[46, 5], [43, 1.5]]) { g.lineWidth = w; g.beginPath(); g.arc(n % 2 ? -185 : 185, -20, r, 0.4, 6); g.stroke(); }
+  }
+  g.restore();
+}
 export function drawPage(c, n, text, caret, notes, sel, strokes, meta) {
   const g = c.getContext('2d');
   g.setTransform(2, 0, 0, 2, 0, 0);
@@ -96,10 +149,13 @@ export function drawPage(c, n, text, caret, notes, sel, strokes, meta) {
   g.fillText('Date', date, 38); g.fillRect(date + 32, 39, 86, 0.6);
   g.fillStyle = 'rgba(140,45,35,.38)';
   g.fillRect(inkLeft(n) - 12, 0, 1, 600); g.fillRect(inkLeft(n) - 9, 0, 1, 600);
+  flourish(g, n % 2 ? 160 : 280, 32, 0.8);
+  flourish(g, 220, 570, 0.55);
+  if (n && layout(text).length < 12) plate(g, n);
   if (meta?.date) { g.font = '17px Caveat'; g.fillStyle = INKS[meta.ink ?? 0]; g.fillText(meta.date, date + 36, 37); }
   g.font = INK; g.fillStyle = INKS[meta?.ink ?? 0];
   write(g, text, layout(text), inkLeft(n), 81, 28, sel ? null : caret);
-  g.font = "16px 'IM Fell English'"; g.textAlign = 'center'; g.fillText(`— ${n + 1} —`, 220, 588); g.textAlign = 'left';
+  g.font = "16px 'IM Fell English'"; g.textAlign = 'center'; g.fillText(n + 1, 220, 590); g.textAlign = 'left';
   if (n === 0 && !text && caret == null && !notes.length && !strokes.length) bookplate(g);
   ink(g, strokes.filter(k => !k.note));
   for (const note of notes) {

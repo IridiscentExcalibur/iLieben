@@ -8,6 +8,7 @@ An old-fashioned academia notebook for Windows. The window is just the book: 96 
 
 - Type or draw on any page. The drawing pen has a broad calligraphy nib.
 - Sticky notes that move between pages and turn with them.
+- Engraved ferns, moons, compass roses and violets on pages with room to spare.
 - Three inks: sepia, blue-black and oxblood.
 - A card catalogue that lists written pages and searches text and notes.
 - A ribbon bookmark, automatic page dates, candlelight dimming and a paper rustle.
@@ -69,7 +70,7 @@ Notes are stored in the app's WebView2 local storage, normally under `%LOCALAPPD
 
 ## Limitations
 
-- One notebook and no exporting.
+- One notebook, with no export.
 - Text does not flow onto the next page; a full page holds 18 lines.
 - Removed notes and erased ink cannot be restored.
 

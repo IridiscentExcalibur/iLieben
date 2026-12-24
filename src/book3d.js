@@ -16,7 +16,7 @@ const gutter = u => 1 - 0.2 * Math.exp(-u * 7) - 0.32 * Math.exp(-u * 60);
 function light(col, i, nx, nz, extra = 1) {
   const l = Math.hypot(nx, nz), dot = (-0.4 * nx + 0.82 * nz) / l / 0.82;
   const b = Math.min(1.06, 0.38 + 0.62 * Math.max(0, dot)) * extra;
-  col.setXYZ(i, b ** 2.2, b ** 2.2, b ** 2.2);
+  col.setXYZ(i, b ** 2, b ** 2.35, b ** 2.9); // shadows fall warm, not grey
 }
 function sheet(side = T.FrontSide) {
   const g = new T.PlaneGeometry(W, H, SX, SY);
@@ -29,7 +29,7 @@ const done = m => { for (const a of Object.values(m.geometry.attributes)) a.need
 
 export function createBook(canvas) {
   const renderer = new T.WebGLRenderer({canvas, antialias: true, alpha: true});
-  const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 10, 9000), ray = new T.Raycaster();
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(20, 1, 100, 9000), ray = new T.Raycaster();
   const add = (geo, opts) => { const m = new T.Mesh(geo, new T.MeshBasicMaterial(opts)); scene.add(m); return m; };
 
   const s = new T.Shape(), x = W + 44, y = H / 2 + 40, r = 22;
@@ -59,6 +59,10 @@ export function createBook(canvas) {
     }
   });
   add(new T.PlaneGeometry(968, 680), {map: cover, transparent: true}).position.z = -0.8;
+
+  const silk = tex(48, 8, g => { for (let i = 0; i < 48; i += 8) { g.fillStyle = i % 16 ? '#d8b25e' : '#7c201c'; g.fillRect(i, 0, 8, 8); } });
+  for (const side of [1, -1]) add(new T.CylinderGeometry(5, 5, 38, 12), {map: silk}).position.set(0, side * (H / 2 + 3), 2);
+  scene.children.slice(-2).forEach(m => { m.rotation.z = Math.PI / 2; });
 
   const left = sheet(), right = sheet(), front = sheet(), back = sheet(T.BackSide);
   // gilt fore-edge: one smooth wall round the outer and bottom edge of each page block
@@ -123,7 +127,7 @@ export function createBook(canvas) {
       for (let ix = 0; ix <= SX; ix++) {
         const u = ix / SX, a = (start + step * 13 * u) * Math.PI / 180, i = iy * (SX + 1) + ix;
         if (ix) { x += Math.cos(a) * W / SX; z += Math.sin(a) * W / SX; }
-        const zz = z + rest(u, thR) * (1 - tv) + rest(u, thL) * tv + 0.8;
+        const zz = z * 0.55 + rest(u, thR) * (1 - tv) + rest(u, thL) * tv + 0.8;
         const shade = gutter(u);
         for (const [m, sign] of [[front, 1], [back, -1]]) {
           m.geometry.attributes.position.setXYZ(i, x, H / 2 - iy * H / SY, zz);
@@ -143,7 +147,7 @@ export function createBook(canvas) {
       const w = canvas.clientWidth, h = canvas.clientHeight;
       renderer.setPixelRatio(devicePixelRatio); renderer.setSize(w, h, false);
       cam.aspect = w / h;
-      const d = Math.max(400, 545 / cam.aspect) / Math.tan(Math.PI / 12);
+      const d = Math.max(412, 545 / cam.aspect) / Math.tan(Math.PI / 18);
       cam.position.set(0, -14 - d * 0.34, d * 0.94); cam.lookAt(0, -14, 0); cam.updateProjectionMatrix();
       const at = flip ? flip.lo + (flip.hi - flip.lo) * flip.t : s, thL = 10 + 30 * at / 96, thR = 40 - 30 * at / 96;
       const l = flip ? flip.lo : s, r = flip ? flip.hi + 1 : s + 1;
